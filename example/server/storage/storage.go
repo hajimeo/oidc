@@ -653,7 +653,7 @@ func (s *Storage) accessToken(applicationID, refreshTokenID, subject string, aud
 	return token, nil
 }
 
-// setUserinfo sets the info based on the user, scopes and if necessary the clientID
+// setUserinfo sets the info based on the user, scopes, and if necessary, the clientID
 func (s *Storage) setUserinfo(ctx context.Context, userInfo *oidc.UserInfo, userID, clientID string, scopes []string) (err error) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -665,13 +665,12 @@ func (s *Storage) setUserinfo(ctx context.Context, userInfo *oidc.UserInfo, user
 		switch scope {
 		case oidc.ScopeOpenID:
 			userInfo.Subject = user.ID
-			// Adding more claims for Nexus3, which doesn't use /userinfo endpoint but decodes id_token only
 			userInfo.Email = user.Email
 			userInfo.PreferredUsername = user.Username
 			userInfo.Name = user.FirstName + " " + user.LastName
 			userInfo.FamilyName = user.LastName
 			userInfo.GivenName = user.FirstName
-			userInfo.Groups = strings.Split(user.Groups, ",")
+			//userInfo.Groups = strings.Split(user.Groups, ",")
 		case oidc.ScopeEmail:
 			userInfo.Email = user.Email
 			userInfo.EmailVerified = oidc.Bool(user.EmailVerified)
@@ -681,6 +680,7 @@ func (s *Storage) setUserinfo(ctx context.Context, userInfo *oidc.UserInfo, user
 			userInfo.FamilyName = user.LastName
 			userInfo.GivenName = user.FirstName
 			userInfo.Locale = oidc.NewLocale(user.PreferredLanguage)
+			// Adding more claims for Nexus3, which doesn't use /userinfo endpoint but decodes id_token only
 			userInfo.Groups = strings.Split(user.Groups, ",")
 		case oidc.ScopePhone:
 			userInfo.PhoneNumber = user.Phone
