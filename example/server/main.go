@@ -5,15 +5,28 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/zitadel/oidc/v3/example/server/config"
 	"github.com/zitadel/oidc/v3/example/server/exampleop"
 	"github.com/zitadel/oidc/v3/example/server/storage"
 )
 
+// issuerFor returns the configured issuer, or http://localhost:<port>/ if none is set.
+// The issuer must end with a slash and use the hostname the browser uses to reach this server.
+func issuerFor(cfg *config.Config) string {
+	if cfg.Issuer == "" {
+		return fmt.Sprintf("http://localhost:%s/", cfg.Port)
+	}
+	if !strings.HasSuffix(cfg.Issuer, "/") {
+		return cfg.Issuer + "/"
+	}
+	return cfg.Issuer
+}
+
 func getUserStore(cfg *config.Config) (storage.UserStore, error) {
 	if cfg.UsersFile == "" {
-		return storage.NewUserStore(fmt.Sprintf("http://localhost:%s/", cfg.Port)), nil
+		return storage.NewUserStore(issuerFor(cfg)), nil
 	}
 	return storage.StoreFromFile(cfg.UsersFile)
 }
@@ -27,8 +40,8 @@ func main() {
 		}),
 	)
 
-	//which gives us the issuer: http://localhost:9998/
-	issuer := fmt.Sprintf("http://localhost:%s/", cfg.Port)
+	//which gives us the issuer: http://localhost:9998/ (unless overridden with the ISSUER env var)
+	issuer := issuerFor(cfg)
 
 	storage.RegisterClients(
 		storage.NativeClient("native", cfg.RedirectURI...),

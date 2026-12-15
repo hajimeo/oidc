@@ -12,6 +12,7 @@ const (
 
 type Config struct {
 	Port        string
+	Issuer      string // optional; defaults to http://localhost:<Port>/
 	RedirectURI []string
 	UsersFile   string
 }
@@ -24,11 +25,15 @@ func FromEnvVars(defaults *Config) *Config {
 	}
 	cfg := &Config{
 		Port:        defaults.Port,
+		Issuer:      defaults.Issuer,
 		RedirectURI: defaults.RedirectURI,
 		UsersFile:   defaults.UsersFile,
 	}
 	if value, ok := os.LookupEnv("PORT"); ok {
 		cfg.Port = value
+	}
+	if value, ok := os.LookupEnv("ISSUER"); ok {
+		cfg.Issuer = value
 	}
 	if value, ok := os.LookupEnv("USERS_FILE"); ok {
 		cfg.UsersFile = value
